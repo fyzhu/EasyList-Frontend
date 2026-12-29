@@ -28,7 +28,7 @@ interface DriverInfo {
   config: DriverConfig
 }
 
-function GetDefaultValue(type: Type, value?: string) {
+export function GetDefaultValue(type: Type, value?: string) {
   switch (type) {
     case Type.Bool:
       if (value) {

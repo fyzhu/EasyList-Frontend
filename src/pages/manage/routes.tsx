@@ -10,6 +10,10 @@ type Route = Pick<SideMenuItem, "to" | "component" | "backend">
 
 const hide_routes: Route[] = [
   {
+    to: "/",
+    component: lazy(() => import("./ManageIndex")),
+  },
+  {
     to: "/storages/add",
     component: lazy(() => import("./storages/AddOrEdit")),
   },
@@ -89,7 +93,8 @@ const get_routes = (items: SideMenuItem[], acc: Route[] = []) => {
   items.forEach((item) => {
     if (item.children) {
       get_routes(item.children, acc)
-    } else {
+    } else if (!item.refresh && !item.external) {
+      // full-page and external links are not in-app routes
       const to = trimLeft(item.to!, "/@manage")
       acc.push({
         to,

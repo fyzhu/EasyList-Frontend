@@ -38,9 +38,22 @@ const CommonSettings = lazy(() => import("./settings/Common"))
 
 export const side_menu_items: SideMenuItem[] = [
   {
+    title: "manage.sidemenu.home",
+    icon: IoHome,
+    to: "/",
+    role: UserRole.GUEST,
+    refresh: true,
+  },
+  {
+    title: "manage.sidemenu.storages",
+    icon: CgDatabase,
+    to: "/@manage/storages",
+    component: lazy(() => import("./storages/Storages")),
+  },
+  {
     title: "manage.sidemenu.profile",
     icon: BsFingerprint,
-    to: "/@manage",
+    to: "/@manage/profile",
     role: UserRole.GUEST,
     component: lazy(() => import("./users/Profile")),
   },
@@ -194,12 +207,6 @@ export const side_menu_items: SideMenuItem[] = [
     component: lazy(() => import("./users/Users")),
   },
   {
-    title: "manage.sidemenu.storages",
-    icon: CgDatabase,
-    to: "/@manage/storages",
-    component: lazy(() => import("./storages/Storages")),
-  },
-  {
     title: "manage.sidemenu.plugins",
     icon: FaSolidPuzzlePiece,
     to: "/@manage/plugins",
@@ -315,12 +322,5 @@ export const side_menu_items: SideMenuItem[] = [
     to: "https://doc.oplist.org",
     role: UserRole.GUEST,
     external: true,
-  },
-  {
-    title: "manage.sidemenu.home",
-    icon: IoHome,
-    to: "/",
-    role: UserRole.GUEST,
-    refresh: true,
   },
 ]

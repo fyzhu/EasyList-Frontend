@@ -3,6 +3,7 @@ import {
   Button,
   Grid,
   HStack,
+  IconButton,
   Select,
   SelectContent,
   SelectIcon,
@@ -19,19 +20,21 @@ import {
   Thead,
   Tr,
   VStack,
-  Switch as HopeSwitch,
 } from "@hope-ui/solid"
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js"
-import { useFetch, useManageTitle, useRouter, useT } from "~/hooks"
+import { BsGridFill } from "solid-icons/bs"
+import { FaSolidListUl } from "solid-icons/fa"
+import { useFetch, useManageTitle, useT } from "~/hooks"
 import { handleResp, notify, r } from "~/utils"
 import { EmptyResp, PageResp, Resp, Storage } from "~/types"
 import { StorageGridItem, StorageListItem } from "./Storage"
 import { createStorageSignal } from "@solid-primitives/storage"
+import { AddStorageModal } from "./AddStorageModal"
 
 const Storages = () => {
   const t = useT()
   useManageTitle("manage.sidemenu.storages")
-  const { to } = useRouter()
+  const [addOpened, setAddOpened] = createSignal(false)
   const [getStoragesLoading, getStorages] = useFetch(
     (): Promise<PageResp<Storage>> => r.get("/admin/storage/list"),
   )
@@ -66,6 +69,7 @@ const Storages = () => {
     "storages-layout",
     "grid" as "grid" | "table",
   )
+  const nextLayout = () => (layout() === "grid" ? "table" : "grid")
   return (
     <VStack spacing="$3" alignItems="start" w="$full">
       <HStack
@@ -77,19 +81,18 @@ const Storages = () => {
           "@md": "unset",
         }}
       >
+        <Button onClick={() => setAddOpened(true)}>{t("global.add")}</Button>
+        <AddStorageModal
+          opened={addOpened()}
+          onClose={() => setAddOpened(false)}
+          onMounted={refresh}
+        />
         <Button
           colorScheme="accent"
           loading={getStoragesLoading()}
           onClick={refresh}
         >
           {t("global.refresh")}
-        </Button>
-        <Button
-          onClick={() => {
-            to("/@manage/storages/add")
-          }}
-        >
-          {t("global.add")}
         </Button>
         <Button
           colorScheme="warning"
@@ -128,16 +131,14 @@ const Storages = () => {
             </SelectContent>
           </Select>
         </Show>
-        <HopeSwitch
-          checked={layout() === "table"}
-          onChange={(e: Event) => {
-            setLayout(
-              (e.currentTarget as HTMLInputElement).checked ? "table" : "grid",
-            )
-          }}
-        >
-          {t("storages.other.table_layout")}
-        </HopeSwitch>
+        <IconButton
+          flexShrink={0}
+          colorScheme="neutral"
+          aria-label={t(`storages.other.${nextLayout()}_layout`)}
+          title={t(`storages.other.${nextLayout()}_layout`)}
+          icon={layout() === "grid" ? <BsGridFill /> : <FaSolidListUl />}
+          onClick={() => setLayout(nextLayout())}
+        />
       </HStack>
       <Switch>
         <Match when={layout() === "grid"}>

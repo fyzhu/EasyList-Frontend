@@ -10,8 +10,10 @@ import { Toolbar } from "./toolbar/Toolbar"
 const Index = () => {
   useTitle(getSetting("site_title"))
   const announcement = getSetting("announcement")
-  if (announcement) {
+  // Remember the content rather than a flag, so an updated announcement is shown again
+  if (announcement && localStorage.getItem("announcement") !== announcement) {
     notify.render(<Markdown children={announcement} />)
+    localStorage.setItem("announcement", announcement)
   }
   return (
     <>

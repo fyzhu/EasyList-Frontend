@@ -56,10 +56,37 @@
       "disabled": "Disabled"
     }
   },
+  "add_modal": {
+    "title": "Mount cloud drive",
+    "description": "Mount a cloud drive as a remote folder through third-party open protocols.",
+    "third_party": "Third-party cloud services",
+    "aliyun": "Aliyun Drive",
+    "quark": "Quark Drive"
+  },
+  "cloud_login": {
+    "title": "Account management",
+    "status": "Current status: ",
+    "logged_out": "Logged out",
+    "waiting": "Waiting for scan",
+    "mounting": "Mounting",
+    "mounted": "Mounted",
+    "expired": "QR code expired",
+    "qrcode_tab": "Scan to login",
+    "get_qrcode": "Get QR code",
+    "quark_manual_tab": "Cookie login",
+    "quark_qrcode_tips": "Scan with the Quark Drive app and confirm.",
+    "quark_manual_tips": "Paste the full Cookie of a logged in pan.quark.cn session.",
+    "aliyun_manual_tab": "Refresh token",
+    "aliyun_qrcode_tips": "Scan with the Aliyun Drive app and confirm. The token is issued by the official OpenList service (api.oplist.org).",
+    "aliyun_manual_tips": "Paste an AliyunDrive Open refresh token obtained from api.oplist.org.",
+    "save": "Save and mount",
+    "success": "Mounted to {{path}}"
+  },
   "other": {
     "start_load_success": "Start loading",
     "load_all": "Reload All",
     "filter_by_driver": "Filter by driver",
-    "table_layout": "Table layout"
+    "table_layout": "Table layout",
+    "grid_layout": "Grid layout"
   }
 }

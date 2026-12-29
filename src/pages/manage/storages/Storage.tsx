@@ -25,6 +25,7 @@ import {
   usedPercentage,
   toReadableUsage,
   nearlyFull,
+  encodePath,
 } from "~/utils"
 import { DeletePopover } from "../common/DeletePopover"
 
@@ -106,6 +107,16 @@ function StorageUsage(props: { details: MountDetails | undefined }) {
 
 export function StorageGridItem(props: StorageProps) {
   const t = useT()
+  const { to } = useRouter()
+  // Balanced storages (`/path.balance1`) are all served at `/path`.
+  const open = () =>
+    to(
+      encodePath(props.storage.mount_path.replace(/\.balance[^/]*$/, ""), true),
+    )
+  // Clicks on the operation buttons and the delete popover must not navigate.
+  const isCardClick = (e: Event) =>
+    !props.storage.disabled &&
+    !(e.target as Element).closest("button, [role=dialog]")
   return (
     <VStack
       w="$full"
@@ -118,6 +129,13 @@ export function StorageGridItem(props: StorageProps) {
       _hover={{
         border: `1px solid ${getMainColor()}`,
       }}
+      cursor={props.storage.disabled ? "default" : "pointer"}
+      role={props.storage.disabled ? undefined : "link"}
+      tabIndex={props.storage.disabled ? undefined : 0}
+      onClick={(e: MouseEvent) => isCardClick(e) && open()}
+      onKeyDown={(e: KeyboardEvent) =>
+        e.key === "Enter" && isCardClick(e) && open()
+      }
     >
       <HStack spacing="$2">
         <Text

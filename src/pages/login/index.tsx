@@ -6,8 +6,9 @@ import {
   Text,
   Input,
   Button,
+  Box,
+  CloseButton,
   useColorModeValue,
-  HStack,
   VStack,
   Checkbox,
   Icon,
@@ -247,45 +248,84 @@ const Login = () => {
         <Show
           when={!needOpt()}
           fallback={
-            <Input
-              id="totp"
-              name="otp"
-              placeholder={t("login.otp-tips")}
-              value={opt()}
-              onInput={(e) => {
-                const code = e.currentTarget.value
-                setOpt(code)
-                if (/^\d{6}$/.test(code)) {
-                  void Login()
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  Login()
-                }
-              }}
-            />
+            <Box pos="relative" w="$full">
+              <Input
+                id="totp"
+                name="otp"
+                placeholder={t("login.otp-tips")}
+                value={opt()}
+                pr="$10"
+                onInput={(e) => {
+                  const code = e.currentTarget.value
+                  setOpt(code)
+                  if (/^\d{6}$/.test(code)) {
+                    void Login()
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    Login()
+                  }
+                }}
+              />
+              <Show when={opt()}>
+                <CloseButton
+                  pos="absolute"
+                  right="$1"
+                  top="50%"
+                  css={{ transform: "translateY(-50%)" }}
+                  aria-label={`${t("login.clear")} ${t("login.otp-tips")}`}
+                  onClick={() => setOpt("")}
+                />
+              </Show>
+            </Box>
           }
         >
-          <Input
-            name="username"
-            placeholder={t("login.username-tips")}
-            value={username()}
-            onInput={(e) => setUsername(e.currentTarget.value)}
-          />
-          <Show when={!useauthn()}>
+          <Box pos="relative" w="$full">
             <Input
-              name="password"
-              placeholder={t("login.password-tips")}
-              type="password"
-              value={password()}
-              onInput={(e) => setPassword(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  Login()
-                }
-              }}
+              name="username"
+              placeholder={t("login.username-tips")}
+              value={username()}
+              pr="$10"
+              onInput={(e) => setUsername(e.currentTarget.value)}
             />
+            <Show when={username()}>
+              <CloseButton
+                pos="absolute"
+                right="$1"
+                top="50%"
+                css={{ transform: "translateY(-50%)" }}
+                aria-label={`${t("login.clear")} ${t("login.username-tips")}`}
+                onClick={() => setUsername("")}
+              />
+            </Show>
+          </Box>
+          <Show when={!useauthn()}>
+            <Box pos="relative" w="$full">
+              <Input
+                name="password"
+                placeholder={t("login.password-tips")}
+                type="password"
+                value={password()}
+                pr="$10"
+                onInput={(e) => setPassword(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    Login()
+                  }
+                }}
+              />
+              <Show when={password()}>
+                <CloseButton
+                  pos="absolute"
+                  right="$1"
+                  top="50%"
+                  css={{ transform: "translateY(-50%)" }}
+                  aria-label={`${t("login.clear")} ${t("login.password-tips")}`}
+                  onClick={() => setPassword("")}
+                />
+              </Show>
+            </Box>
           </Show>
           <Flex
             px="$1"
@@ -303,32 +343,19 @@ const Login = () => {
             >
               {t("login.remember")}
             </Checkbox>
-            <Text as="a" target="_blank" href={t("login.forget_url")}>
+            <Text
+              as="a"
+              target="_blank"
+              href={t("login.forget_url")}
+              _hover={{ textDecoration: "underline" }}
+            >
               {t("login.forget")}
             </Text>
           </Flex>
         </Show>
-        <HStack w="$full" spacing="$2">
-          <Show when={!useauthn()}>
-            <Button
-              colorScheme="primary"
-              w="$full"
-              onClick={() => {
-                if (needOpt()) {
-                  setOpt("")
-                } else {
-                  setUsername("")
-                  setPassword("")
-                }
-              }}
-            >
-              {t("login.clear")}
-            </Button>
-          </Show>
-          <Button w="$full" loading={loading()} onClick={Login}>
-            {t("login.login")}
-          </Button>
-        </HStack>
+        <Button w="$full" loading={loading()} onClick={Login}>
+          {t("login.login")}
+        </Button>
         <Show when={ldapLoginEnabled}>
           <Checkbox
             w="$full"
@@ -341,6 +368,8 @@ const Login = () => {
         <Button
           w="$full"
           colorScheme="accent"
+          variant="ghost"
+          _hover={{ textDecoration: "underline", bgColor: "transparent" }}
           onClick={() => {
             changeToken()
             to(
