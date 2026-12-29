@@ -61,7 +61,8 @@
     "description": "Mount a cloud drive as a remote folder through third-party open protocols.",
     "third_party": "Third-party cloud services",
     "aliyun": "Aliyun Drive",
-    "quark": "Quark Drive"
+    "quark": "Quark Drive",
+    "123pan": "123 Cloud Drive"
   },
   "cloud_login": {
     "title": "Account management",
@@ -79,6 +80,14 @@
     "aliyun_manual_tab": "Refresh token",
     "aliyun_qrcode_tips": "Scan with the Aliyun Drive app and confirm. The token is issued by the official OpenList service (api.oplist.org).",
     "aliyun_manual_tips": "Paste an AliyunDrive Open refresh token obtained from api.oplist.org.",
+    "123pan_qrcode_tips": "Scan with the 123 Cloud Drive app and confirm. WeChat scanning is not supported. An expired token requires a new login.",
+    "123pan_password_tab": "Account",
+    "123pan_password_tips": "Sign in with your 123 Cloud Drive account and password. Your credentials are stored on the server; use HTTPS.",
+    "123pan_manual_tab": "Import token",
+    "123pan_manual_tips": "Paste a 123 Cloud Drive login token. An expired token requires a new login.",
+    "123pan_username": "Phone number or email",
+    "123pan_password": "Password",
+    "missing_credential": "The login service returned no credential. Please try again.",
     "save": "Save and mount",
     "success": "Mounted to {{path}}"
   },

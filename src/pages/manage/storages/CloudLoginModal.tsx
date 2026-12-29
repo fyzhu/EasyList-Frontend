@@ -3,6 +3,7 @@ import {
   Button,
   HStack,
   Image,
+  Input,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -14,7 +15,7 @@ import {
   Textarea,
   VStack,
 } from "@hope-ui/solid"
-import { createSignal, Match, onCleanup, Switch } from "solid-js"
+import { createSignal, Match, onCleanup, onMount, Switch } from "solid-js"
 import { useT } from "~/hooks"
 import { handleResp, notify, r } from "~/utils"
 import { DriverItem, PageResp, PResp, Resp, Storage } from "~/types"
@@ -22,7 +23,7 @@ import { GetDefaultValue } from "./AddOrEdit"
 
 export interface CloudProvider {
   // Used for the translation keys, the icon and the login API path
-  name: "aliyun" | "quark"
+  name: "aliyun" | "quark" | "123pan"
   icon: string
   driver: string
   mountPath: string
@@ -36,7 +37,7 @@ export interface CloudProvider {
 const POLL_INTERVAL = 2000
 const QR_LIFETIME = 5 * 60 * 1000
 
-type Tab = "qrcode" | "manual"
+type Tab = "qrcode" | "manual" | "password"
 
 type Status = "logged_out" | "waiting" | "mounting" | "mounted" | "expired"
 
@@ -61,6 +62,8 @@ export const CloudLoginModal = (props: {
   const [qr, setQr] = createSignal("")
   const [loading, setLoading] = createSignal(false)
   const [credential, setCredential] = createSignal("")
+  const [username, setUsername] = createSignal("")
+  const [password, setPassword] = createSignal("")
 
   // Bumping the session invalidates the polling of the previous QR code.
   let session = 0
@@ -79,9 +82,11 @@ export const CloudLoginModal = (props: {
 
   const availableMountPath = async () => {
     const resp: Awaited<PageResp<Storage>> = await r.get("/admin/storage/list")
-    const used = new Set(
-      resp.code === 200 ? resp.data.content.map((s) => s.mount_path) : [],
-    )
+    if (resp.code !== 200) {
+      notify.error(resp.message)
+      return
+    }
+    const used = new Set(resp.data.content.map((s) => s.mount_path))
     let path = props.provider.mountPath
     for (let i = 2; used.has(path); i++) {
       path = `${props.provider.mountPath} ${i}`
@@ -89,7 +94,7 @@ export const CloudLoginModal = (props: {
     return path
   }
 
-  const mount = async (value: string) => {
+  const mount = async (credentials: Record<string, string>) => {
     setStatus("mounting")
     const { driver } = props.provider
     const info: Resp<{ common: DriverItem[]; additional: DriverItem[] }> =
@@ -100,6 +105,10 @@ export const CloudLoginModal = (props: {
       return
     }
     const mountPath = await availableMountPath()
+    if (!mountPath) {
+      reset()
+      return
+    }
     const resp: Awaited<PResp<{ id: number }>> = await r.post(
       "/admin/storage/create",
       {
@@ -109,7 +118,7 @@ export const CloudLoginModal = (props: {
         addition: JSON.stringify({
           ...getDefaults(info.data.additional),
           ...props.provider.addition,
-          [props.provider.credential]: value,
+          ...credentials,
         }),
       },
     )
@@ -140,9 +149,15 @@ export const CloudLoginModal = (props: {
         (data) => {
           if (data.status === "success") {
             setQr("")
-            mount(data.credential!)
+            if (!data.credential) {
+              notify.error(t("storages.cloud_login.missing_credential"))
+              reset()
+              return
+            }
+            mount({ [props.provider.credential]: data.credential })
           } else if (data.status === "expired" || Date.now() > deadline) {
             reset("expired")
+            notify.info(t("storages.cloud_login.expired"))
           } else {
             poll(token, current, deadline)
           }
@@ -179,8 +194,14 @@ export const CloudLoginModal = (props: {
     t(
       name === "qrcode"
         ? "storages.cloud_login.qrcode_tab"
-        : `storages.cloud_login.${props.provider.name}_manual_tab`,
+        : name === "password"
+          ? "storages.cloud_login.123pan_password_tab"
+          : `storages.cloud_login.${props.provider.name}_manual_tab`,
     )
+
+  onMount(() => {
+    if (props.provider.name === "123pan") void getQRCode()
+  })
 
   return (
     <Modal
@@ -198,10 +219,6 @@ export const CloudLoginModal = (props: {
           <Text fontSize="$xl" fontWeight="$bold">
             {t("storages.cloud_login.title")}
           </Text>
-          <Text fontSize="$sm" fontWeight="$normal" color="$neutral11">
-            {t("storages.cloud_login.status")}
-            {t(`storages.cloud_login.${status()}`)}
-          </Text>
         </ModalHeader>
         <ModalBody>
           <HStack
@@ -211,7 +228,10 @@ export const CloudLoginModal = (props: {
             border="1px solid $neutral6"
             rounded="$lg"
           >
-            {(["qrcode", "manual"] as const).map((name) => (
+            {(props.provider.name === "123pan"
+              ? (["qrcode", "password", "manual"] as const)
+              : (["qrcode", "manual"] as const)
+            ).map((name) => (
               <Button
                 flex="1"
                 variant={tab() === name ? "subtle" : "ghost"}
@@ -272,7 +292,39 @@ export const CloudLoginModal = (props: {
                 <Button
                   disabled={!credential().trim()}
                   loading={status() === "mounting"}
-                  onClick={() => mount(credential().trim())}
+                  onClick={() =>
+                    mount({
+                      [props.provider.credential]: credential().trim(),
+                    })
+                  }
+                >
+                  {t("storages.cloud_login.save")}
+                </Button>
+              </VStack>
+            </Match>
+            <Match when={tab() === "password"}>
+              <VStack alignItems="stretch" spacing="$3">
+                <Input
+                  aria-label={t("storages.cloud_login.123pan_username")}
+                  placeholder={t("storages.cloud_login.123pan_username")}
+                  autocomplete="username"
+                  value={username()}
+                  onInput={(e) => setUsername(e.currentTarget.value)}
+                />
+                <Input
+                  type="password"
+                  aria-label={t("storages.cloud_login.123pan_password")}
+                  placeholder={t("storages.cloud_login.123pan_password")}
+                  autocomplete="current-password"
+                  value={password()}
+                  onInput={(e) => setPassword(e.currentTarget.value)}
+                />
+                <Button
+                  disabled={!username().trim() || !password()}
+                  loading={status() === "mounting"}
+                  onClick={() =>
+                    mount({ username: username().trim(), password: password() })
+                  }
                 >
                   {t("storages.cloud_login.save")}
                 </Button>

@@ -19,7 +19,7 @@ import { CloudLoginModal, CloudProvider } from "./CloudLoginModal"
 const providers: CloudProvider[] = [
   {
     name: "aliyun",
-    icon: "aliyundrive",
+    icon: "aliyundrive.png",
     driver: "AliyundriveOpen",
     mountPath: "/Aliyun",
     credential: "refresh_token",
@@ -28,11 +28,19 @@ const providers: CloudProvider[] = [
   },
   {
     name: "quark",
-    icon: "quark",
+    icon: "quark.png",
     driver: "Quark",
     mountPath: "/Quark",
     credential: "cookie",
     placeholder: "__pus=...; __puus=...",
+  },
+  {
+    name: "123pan",
+    icon: "123pan.ico",
+    driver: "123Pan",
+    mountPath: "/123Pan",
+    credential: "AccessToken",
+    placeholder: "Token",
   },
 ]
 
@@ -107,7 +115,7 @@ export const AddStorageModal = (props: {
                     onClick={() => setSelected(provider)}
                   >
                     <Image
-                      src={`${window.__dynamic_base__}/images/${provider.icon}.png`}
+                      src={`${window.__dynamic_base__}/images/${provider.icon}`}
                       alt=""
                       boxSize="$10"
                       rounded="$lg"

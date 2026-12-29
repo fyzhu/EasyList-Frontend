@@ -7,6 +7,9 @@ Easylist is based on [OpenList](https://github.com/OpenListTeam/OpenList).
 
 The cloud-drive QR login dialogs require the corresponding Easylist backend
 endpoints (`/api/admin/quark/qrcode` and `/api/admin/aliyun/qrcode`).
+123 Cloud Drive uses the backend's `123Pan` driver and requires the backend's
+`/api/admin/123pan/qrcode` endpoints for QR login. Credentials are stored on
+the server; use HTTPS. Scan and imported tokens require renewal after expiry.
 `pnpm build` uses the translations in this repository; the translation steps in
 `build.sh` download upstream translations and may overwrite local changes.
 

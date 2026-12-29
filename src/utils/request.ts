@@ -27,7 +27,13 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => {
     const resp = response.data
-    log(resp)
+    if (
+      !/^\/admin\/(aliyun|quark|123pan)\/qrcode_status/.test(
+        response.config.url || "",
+      )
+    ) {
+      log(resp)
+    }
     return resp
   },
   (error) => {

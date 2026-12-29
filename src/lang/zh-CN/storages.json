@@ -61,7 +61,8 @@
     "description": "支持通过第三方的标准开放协议，将网盘挂载为远程文件夹。",
     "third_party": "第三方云服务",
     "aliyun": "阿里云盘",
-    "quark": "夸克网盘"
+    "quark": "夸克网盘",
+    "123pan": "123 云盘"
   },
   "cloud_login": {
     "title": "账号管理",
@@ -79,6 +80,14 @@
     "aliyun_manual_tab": "刷新令牌登录",
     "aliyun_qrcode_tips": "使用阿里云盘 App 扫码并确认。令牌由 OpenList 官方服务（api.oplist.org）签发。",
     "aliyun_manual_tips": "粘贴从 api.oplist.org 获取的阿里云盘 Open 刷新令牌（refresh_token）。",
+    "123pan_qrcode_tips": "请使用手机 123 云盘 App 扫码并确认，暂不支持微信扫码。Token 过期后需要重新登录。",
+    "123pan_password_tab": "账号密码",
+    "123pan_password_tips": "使用 123 云盘账号和密码登录。账号密码将保存在服务器上，请使用 HTTPS。",
+    "123pan_manual_tab": "Token 导入",
+    "123pan_manual_tips": "粘贴 123 云盘登录 Token。Token 过期后需要重新登录。",
+    "123pan_username": "手机号或邮箱",
+    "123pan_password": "密码",
+    "missing_credential": "登录服务未返回凭据，请重试。",
     "save": "保存并挂载",
     "success": "已挂载到 {{path}}"
   },
