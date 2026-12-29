@@ -62,10 +62,9 @@ const READY_POLL_MS = 1_000
  * <Image src=""> 渲染出一个 src 为空的 <img>（浏览器还会把当前页 URL 当作
  * src 再请求一次，控制台报错）。
  *
- * 这里改用 CDN 上的绝对地址：不依赖后端、不依赖 settings，且初始化页面必然
- * 处在「还没配置好站点设置」的状态，用官方 logo 是唯一确定的选项。
+ * 使用随前端发布的 logo，不依赖后端设置。
  */
-const INIT_LOGO_FALLBACK = "https://res.oplist.org/logo/logo.png"
+const INIT_LOGO_FALLBACK = `${window.__dynamic_base__}/images/logo.svg`
 
 /**
  * 解析配置中的 logo 列表（首行亮色、末行暗色）。
@@ -99,7 +98,7 @@ const Init = () => {
   const [password, setPassword] = createSignal("")
   const [confirmPassword, setConfirmPassword] = createSignal("")
   const [siteTitle, setSiteTitle] = createSignal(
-    getSetting("site_title") || "OpenList",
+    getSetting("site_title") || "Easylist",
   )
   const [phase, setPhase] = createSignal<Phase>("idle")
   const [step, setStep] = createSignal<Step>("env")

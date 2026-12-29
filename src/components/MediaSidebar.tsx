@@ -244,7 +244,7 @@ export const MediaSidebar = () => {
           <VStack px="$2" py="$1" spacing="$1" alignItems="stretch">
             <HStack justifyContent="space-between" alignItems="center" h="$7">
               <Text fontSize="$xs" fontWeight="$semibold" color="$neutral11">
-                OpenList
+                Easylist
               </Text>
               <HStack
                 spacing="$1"
@@ -253,7 +253,7 @@ export const MediaSidebar = () => {
               >
                 <Tooltip label="GitHub Repository">
                   <Anchor
-                    href="https://github.com/OpenListTeam/OpenList"
+                    href="https://github.com/fyzhu/EasyList-Frontend"
                     external
                     w="$6"
                     h="$6"

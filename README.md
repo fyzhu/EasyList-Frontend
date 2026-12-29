@@ -1,10 +1,14 @@
-# OpenList (frontend)
+# Easylist (frontend)
+
+Easylist is based on [OpenList](https://github.com/OpenListTeam/OpenList).
 
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
-[![GitHub package.json version](https://img.shields.io/github/package-json/v/OpenListTeam/OpenList-Frontend)](./package.json)
-[![NPM Version](https://img.shields.io/npm/v/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
-[![NPM Downloads](https://img.shields.io/npm/dw/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
-[![NPM Last Update](https://img.shields.io/npm/last-update/%40openlist-frontend%2Fopenlist-frontend)](https://www.npmjs.com/package/@openlist-frontend/openlist-frontend)
+[![GitHub package.json version](https://img.shields.io/github/package-json/v/fyzhu/EasyList-Frontend)](./package.json)
+
+The cloud-drive QR login dialogs require the corresponding Easylist backend
+endpoints (`/api/admin/quark/qrcode` and `/api/admin/aliyun/qrcode`).
+`pnpm build` uses the translations in this repository; the translation steps in
+`build.sh` download upstream translations and may overwrite local changes.
 
 ## BUILD
 

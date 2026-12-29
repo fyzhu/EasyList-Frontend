@@ -43,7 +43,7 @@
     "plugins": "插件",
     "seed": "种子"
   },
-  "title": "OpenList 管理",
+  "title": "Easylist 管理",
   "media_lib": {
     "base_title": "媒体基础设置",
     "base_desc": "总开关、Emby / OpenSubsonic 端点和应用密钥",

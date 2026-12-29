@@ -40,7 +40,7 @@ const Preview = () => {
       cover =
         obj.thumb ||
         getSetting("audio_cover") ||
-        "https://res.oplist.org/logo/logo.svg"
+        `${window.__dynamic_base__}/images/logo.svg`
     }
     const audio = {
       name: obj.name,

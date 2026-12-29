@@ -2,16 +2,27 @@ import { ext, recordToArray, strToRegExp } from "~/utils"
 import { setBackendKind } from "~/utils/backend"
 
 const settings: Record<string, string> = {}
+const openListLogo = "https://res.oplist.org/logo/logo.svg"
 
 export const setSettings = (items: Record<string, string>) => {
   Object.keys(items).forEach((key) => {
-    settings[key] = items[key]
+    const value = items[key]
+    if (key === "site_title" && value === "OpenList") {
+      settings[key] = "Easylist"
+    } else if (
+      (key === "logo" || key === "favicon" || key === "audio_cover") &&
+      value === openListLogo
+    ) {
+      settings[key] = `${window.__dynamic_base__}/images/logo.svg`
+    } else {
+      settings[key] = value
+    }
   })
   // Detect backend kind (Go backend never returns the "backend" field)
   setBackendKind(settings["backend"])
   const version = settings["version"] || "Unknown"
   console.log(
-    `%c OpenList %c ${version} %c https://github.com/OpenListTeam/OpenList`,
+    `%c Easylist %c ${version} %c https://github.com/fyzhu/EasyList-Frontend`,
     "color: #fff; background: #5f5f5f",
     "color: #fff; background: #70c6be",
     "",

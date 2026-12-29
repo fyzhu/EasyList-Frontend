@@ -1,27 +1,27 @@
 {
-  "name": "@openlist-frontend/openlist-frontend",
+  "name": "easylist-frontend",
   "version": "4.2.10",
   "type": "module",
   "author": {
     "name": "The OpenList Projects Contributors",
     "url": "https://github.com/OpenListTeam"
   },
-  "description": "A new AList Fork to Anti Trust Crisis",
+  "description": "Easylist frontend based on OpenList",
   "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22.24.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenListTeam/OpenList-Frontend.git"
+    "url": "git+https://github.com/fyzhu/EasyList-Frontend.git"
   },
   "bugs": {
-    "url": "https://github.com/OpenListTeam/OpenList/issues"
+    "url": "https://github.com/fyzhu/EasyList-Frontend/issues"
   },
   "files": [
     "dist"
   ],
-  "homepage": "https://oplist.org/",
+  "homepage": "https://github.com/fyzhu/EasyList-Frontend",
   "scripts": {
     "crowdin:upload": "crowdin upload sources",
     "crowdin:download": "crowdin download --verbose",

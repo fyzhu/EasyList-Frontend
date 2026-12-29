@@ -317,6 +317,11 @@ function applyBrandIcons(): void {
     getSetting("logo").split("\n")[0]?.trim(),
     DEFAULT_APPLE_TOUCH_ICON,
   )
+  replaceHrefIfDefault(
+    document.querySelector('link[rel="apple-touch-icon"]'),
+    getSetting("logo").split("\n")[0]?.trim(),
+    DEFAULT_FAVICON,
+  )
 }
 
 /** 注入自定义 CSS/JS 与站点图标（幂等，可安全重复调用）。 */
