@@ -13,7 +13,8 @@ import {
   VStack,
 } from "@hope-ui/solid"
 import { createSignal, For, Show } from "solid-js"
-import { useT } from "~/hooks"
+import { BsThreeDots } from "solid-icons/bs"
+import { useRouter, useT } from "~/hooks"
 import { CloudLoginModal, CloudProvider } from "./CloudLoginModal"
 
 const providers: CloudProvider[] = [
@@ -42,6 +43,22 @@ const providers: CloudProvider[] = [
     credential: "AccessToken",
     placeholder: "Token",
   },
+  {
+    name: "baidu",
+    icon: "baidu.ico",
+    driver: "BaiduNetdisk",
+    mountPath: "/Baidu",
+    credential: "refresh_token",
+    placeholder: "refresh_token",
+  },
+  {
+    name: "115",
+    icon: "115.ico",
+    driver: "115 Cloud",
+    mountPath: "/115",
+    credential: "cookie",
+    placeholder: "UID=...; CID=...; SEID=...",
+  },
 ]
 
 export const AddStorageModal = (props: {
@@ -50,6 +67,7 @@ export const AddStorageModal = (props: {
   onMounted: () => void
 }) => {
   const t = useT()
+  const { to } = useRouter()
   const [selected, setSelected] = createSignal<CloudProvider>()
   const [login, setLogin] = createSignal<CloudProvider>()
   const close = () => {
@@ -119,11 +137,41 @@ export const AddStorageModal = (props: {
                       alt=""
                       boxSize="$10"
                       rounded="$lg"
+                      css={
+                        provider.name === "123pan"
+                          ? {
+                              // Fill the transparent lettering without affecting the rounded corners.
+                              background:
+                                "linear-gradient(white, white) center / 90% 50% no-repeat",
+                            }
+                          : undefined
+                      }
                     />
                     <Text>{t(`storages.add_modal.${provider.name}`)}</Text>
                   </VStack>
                 )}
               </For>
+              <VStack
+                as="button"
+                type="button"
+                spacing="$2"
+                justifyContent="center"
+                h="$32"
+                rounded="$lg"
+                border="1px solid"
+                borderColor="$neutral6"
+                bgColor="$neutral2"
+                color="$neutral12"
+                cursor="pointer"
+                _hover={{ borderColor: "$info8" }}
+                onClick={() => {
+                  close()
+                  to("/@manage/storages/add")
+                }}
+              >
+                <BsThreeDots size={40} />
+                <Text>{t("storages.add_modal.more")}</Text>
+              </VStack>
             </Grid>
           </ModalBody>
           <ModalFooter display="flex" gap="$4">

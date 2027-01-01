@@ -10,6 +10,13 @@ endpoints (`/api/admin/quark/qrcode` and `/api/admin/aliyun/qrcode`).
 123 Cloud Drive uses the backend's `123Pan` driver and requires the backend's
 `/api/admin/123pan/qrcode` endpoints for QR login. Credentials are stored on
 the server; use HTTPS. Scan and imported tokens require renewal after expiry.
+Baidu Netdisk uses the existing `BaiduNetdisk` driver. Obtain a refresh token
+from the [OpenList authorization service](https://api.oplist.org/) and paste it
+into the mount dialog.
+115 Cloud uses the `115 Cloud` driver and the backend's
+`/api/admin/115/qrcode` endpoints for QR login, or a manually supplied Cookie.
+QR login signs in as a 115 TV device and may sign out another TV session.
+Account and password login is in development.
 `pnpm build` uses the translations in this repository; the translation steps in
 `build.sh` download upstream translations and may overwrite local changes.
 

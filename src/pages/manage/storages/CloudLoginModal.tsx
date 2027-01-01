@@ -1,4 +1,5 @@
 import {
+  Anchor,
   Box,
   Button,
   HStack,
@@ -15,7 +16,7 @@ import {
   Textarea,
   VStack,
 } from "@hope-ui/solid"
-import { createSignal, Match, onCleanup, onMount, Switch } from "solid-js"
+import { createSignal, Match, onCleanup, onMount, Show, Switch } from "solid-js"
 import { useT } from "~/hooks"
 import { handleResp, notify, r } from "~/utils"
 import { DriverItem, PageResp, PResp, Resp, Storage } from "~/types"
@@ -23,7 +24,7 @@ import { GetDefaultValue } from "./AddOrEdit"
 
 export interface CloudProvider {
   // Used for the translation keys, the icon and the login API path
-  name: "aliyun" | "quark" | "123pan"
+  name: "aliyun" | "quark" | "123pan" | "baidu" | "115"
   icon: string
   driver: string
   mountPath: string
@@ -57,26 +58,32 @@ export const CloudLoginModal = (props: {
   onMounted: () => void
 }) => {
   const t = useT()
-  const [tab, setTab] = createSignal<Tab>("qrcode")
+  const [tab, setTab] = createSignal<Tab>(
+    props.provider.name === "baidu" ? "manual" : "qrcode",
+  )
   const [status, setStatus] = createSignal<Status>("logged_out")
   const [qr, setQr] = createSignal("")
   const [loading, setLoading] = createSignal(false)
   const [credential, setCredential] = createSignal("")
   const [username, setUsername] = createSignal("")
   const [password, setPassword] = createSignal("")
+  const [secondsLeft, setSecondsLeft] = createSignal(0)
 
   // Bumping the session invalidates the polling of the previous QR code.
   let session = 0
   let timer: number | undefined
+  let countdown: number | undefined
   const stopPolling = () => {
     session++
     clearTimeout(timer)
+    clearInterval(countdown)
   }
   onCleanup(stopPolling)
 
   const reset = (next: Status = "logged_out") => {
     stopPolling()
     setQr("")
+    setSecondsLeft(0)
     setStatus(next)
   }
 
@@ -171,15 +178,31 @@ export const CloudLoginModal = (props: {
     reset()
     const current = session
     setLoading(true)
-    const resp: Awaited<PResp<{ token: string; qr: string }>> = await r.post(
-      `/admin/${props.provider.name}/qrcode`,
-    )
+    const resp: Awaited<
+      PResp<{ token: string; qr: string; expires_in?: number }>
+    > = await r.post(`/admin/${props.provider.name}/qrcode`)
     if (current !== session) return
     setLoading(false)
     handleResp(resp, (data) => {
       setQr(data.qr)
       setStatus("waiting")
-      poll(data.token, current, Date.now() + QR_LIFETIME)
+      const lifetime = data.expires_in ? data.expires_in * 1000 : QR_LIFETIME
+      const deadline = Date.now() + lifetime
+      if (props.provider.name === "115") {
+        setSecondsLeft(Math.ceil(lifetime / 1000))
+        countdown = window.setInterval(() => {
+          const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000),
+          )
+          setSecondsLeft(remaining)
+          if (remaining === 0) {
+            reset("expired")
+            notify.info(t("storages.cloud_login.expired"))
+          }
+        }, 1000)
+      }
+      poll(data.token, current, deadline)
     })
   }
 
@@ -195,12 +218,14 @@ export const CloudLoginModal = (props: {
       name === "qrcode"
         ? "storages.cloud_login.qrcode_tab"
         : name === "password"
-          ? "storages.cloud_login.123pan_password_tab"
+          ? `storages.cloud_login.${props.provider.name}_password_tab`
           : `storages.cloud_login.${props.provider.name}_manual_tab`,
     )
 
   onMount(() => {
-    if (props.provider.name === "123pan") void getQRCode()
+    if (props.provider.name === "123pan" || props.provider.name === "115") {
+      void getQRCode()
+    }
   })
 
   return (
@@ -210,6 +235,7 @@ export const CloudLoginModal = (props: {
       opened
       onClose={props.onClose}
       size="xl"
+      scrollBehavior={props.provider.name === "123pan" ? "inside" : "outside"}
       centered
     >
       <ModalOverlay />
@@ -228,9 +254,12 @@ export const CloudLoginModal = (props: {
             border="1px solid $neutral6"
             rounded="$lg"
           >
-            {(props.provider.name === "123pan"
-              ? (["qrcode", "password", "manual"] as const)
-              : (["qrcode", "manual"] as const)
+            {(props.provider.name === "baidu"
+              ? (["manual"] as const)
+              : props.provider.name === "123pan" ||
+                  props.provider.name === "115"
+                ? (["qrcode", "password", "manual"] as const)
+                : (["qrcode", "manual"] as const)
             ).map((name) => (
               <Button
                 flex="1"
@@ -246,6 +275,16 @@ export const CloudLoginModal = (props: {
           <Text color="$neutral11" mb="$3">
             {t(`storages.cloud_login.${props.provider.name}_${tab()}_tips`)}
           </Text>
+          <Show when={props.provider.name === "baidu"}>
+            <Anchor
+              href="https://api.oplist.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              mb="$3"
+            >
+              {t("storages.cloud_login.baidu_token_link")}
+            </Anchor>
+          </Show>
           <Switch>
             <Match when={tab() === "qrcode"}>
               <VStack
@@ -273,14 +312,29 @@ export const CloudLoginModal = (props: {
                     <Box bgColor="white" p="$2" rounded="$lg">
                       <Image src={qr()} alt="QR code" boxSize="16rem" />
                     </Box>
+                    <Show when={props.provider.name === "115"}>
+                      <Text color="$neutral11">
+                        {t("storages.cloud_login.115_qrcode_expires", {
+                          seconds: secondsLeft(),
+                        })}
+                      </Text>
+                      <Button variant="ghost" onClick={getQRCode}>
+                        {t("storages.cloud_login.115_refresh_qrcode")}
+                      </Button>
+                    </Show>
                   </Match>
                 </Switch>
               </VStack>
             </Match>
             <Match when={tab() === "manual"}>
-              <VStack alignItems="end" spacing="$3" h="22rem">
+              <VStack
+                alignItems="end"
+                spacing="$3"
+                h={props.provider.name === "123pan" ? undefined : "22rem"}
+              >
                 <Textarea
-                  h="$full"
+                  h={props.provider.name === "123pan" ? "9rem" : "$full"}
+                  aria-label={tabLabel("manual")}
                   value={credential()}
                   placeholder={props.provider.placeholder}
                   onInput={(e: InputEvent) =>
@@ -300,9 +354,43 @@ export const CloudLoginModal = (props: {
                 >
                   {t("storages.cloud_login.save")}
                 </Button>
+                <Show when={props.provider.name === "123pan"}>
+                  <Box
+                    as="details"
+                    open
+                    w="$full"
+                    p="$3"
+                    rounded="$lg"
+                    border="1px solid $neutral6"
+                  >
+                    <Box as="summary" cursor="pointer" fontWeight="$semibold">
+                      {t("storages.cloud_login.123pan_token_help")}
+                    </Box>
+                    <Box
+                      as="ol"
+                      pl="$5"
+                      mt="$3"
+                      color="$neutral11"
+                      css={{
+                        listStyle: "decimal",
+                        "& li:not(:last-child)": { marginBottom: "0.5rem" },
+                      }}
+                    >
+                      <li>{t("storages.cloud_login.123pan_token_step1")}</li>
+                      <li>{t("storages.cloud_login.123pan_token_step2")}</li>
+                      <li>{t("storages.cloud_login.123pan_token_step3")}</li>
+                      <li>{t("storages.cloud_login.123pan_token_step4")}</li>
+                    </Box>
+                    <Text color="$neutral11" mt="$3">
+                      {t("storages.cloud_login.123pan_token_warning")}
+                    </Text>
+                  </Box>
+                </Show>
               </VStack>
             </Match>
-            <Match when={tab() === "password"}>
+            <Match
+              when={tab() === "password" && props.provider.name === "123pan"}
+            >
               <VStack alignItems="stretch" spacing="$3">
                 <Input
                   aria-label={t("storages.cloud_login.123pan_username")}

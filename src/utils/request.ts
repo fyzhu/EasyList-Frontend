@@ -28,7 +28,7 @@ instance.interceptors.response.use(
   (response) => {
     const resp = response.data
     if (
-      !/^\/admin\/(aliyun|quark|123pan)\/qrcode_status/.test(
+      !/^\/admin\/(aliyun|quark|123pan|115)\/qrcode_status/.test(
         response.config.url || "",
       )
     ) {
